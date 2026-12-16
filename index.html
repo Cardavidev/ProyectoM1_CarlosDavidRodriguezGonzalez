@@ -1,22 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Paleta - Colorfly</title>
-    <style></style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Paletas de Colores</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
+
+
+
 <body>
-    <header>
-        <h1>Paleta Aleatoria</h1>
+
+  <main class="app-container">
+    <header class="controls-header">
+      <h1>Generador de Paletas</h1>
+      <div class="controls">
+        <label for="color-count">Cantidad de colores:</label>
+        <select id="color-count">
+          <option value="6" selected>6 colores</option>
+          <option value="8">8 colores</option>
+          <option value="9">9 colores</option>
+        </select>
+        <button id="generate-btn" type="button">Generar Paleta</button>
+      </div>
     </header>
 
-    <main>
+    <section id="palette-grid" class="palette-grid" aria-live="polite"></section>
+  </main>
 
-    </main>
+  <div id="toast" class="toast" role="status" aria-hidden="true">Color copiado</div>
 
-    <footer>
-        <p>Carlos David Rodriguez Gonzalez - Desarrollado para Colorfy</p>
-    </footer>
+  <script src="script.js"></script>
 </body>
 </html>
