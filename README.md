@@ -9,7 +9,7 @@ Aplicación web desarrollada como proyecto integrador del Módulo 1. Permite gen
 
 ## Vista previa
 
-![Demostración del generador de paletas](assets/Promt%20inicial.gif)
+![Demostración del generador de paletas](/documentacion/assets/Muestra-Web-App.gif)
 
 ---
 
@@ -22,7 +22,15 @@ Colorfly Studio es un generador interactivo de paletas de colores construido con
 * **Demo en línea:** [https://cardavidev.github.io/ProyectoM1_CarlosDavidRodriguezGonzalez/](https://cardavidev.github.io/ProyectoM1_CarlosDavidRodriguezGonzalez/)
 * **Repositorio:** [https://github.com/Cardavidev/ProyectoM1_CarlosDavidRodriguezGonzalez](https://github.com/Cardavidev/ProyectoM1_CarlosDavidRodriguezGonzalez)
 
-Ejecución local: clona el repositorio y abre `index.html` en el navegador.
+### Ejecución local con Go Live (VS Code)
+
+1. Clona el repositorio y abre la carpeta del proyecto en **Visual Studio Code**:
+   ```bash
+   git clone https://github.com/Cardavidev/ProyectoM1_CarlosDavidRodriguezGonzalez.git
+   ```
+2. Instala la extensión **Live Server** en Visual Studio Code (si aún no la tienes instalada).
+3. Abre el archivo `index.html` y haz clic en el botón **Go Live** en la barra de estado inferior derecha (o haz clic derecho sobre `index.html` y selecciona **Open with Live Server**).
+4. La aplicación se abrirá automáticamente en tu navegador local (por defecto en `http://127.0.0.1:5500`) con recarga automática ante cambios.
 
 ## Características principales
 
@@ -39,7 +47,7 @@ Ejecución local: clona el repositorio y abre `index.html` en el navegador.
 
 * **HTML5:** estructura de la aplicación.
 * **CSS3:** diseño visual, distribución responsive y animaciones.
-* **JavaScript puro:** generación de colores, conversión HSL-HEX, eventos y manipulación del DOM.
+* **JavaScript:** generación de colores, conversión HSL-HEX, eventos y manipulación del DOM.
 * **Git y GitHub:** control de versiones y alojamiento del proyecto.
 * **Google Fonts:** tipografias Silkscreen y VT323.
 
@@ -101,6 +109,12 @@ En escritorio se utiliza una paleta ovalada con posiciones distribuidas en arco.
 ## Evidencia del proyecto
 
 La demostración GIF disponible en `assets/Promt inicial.gif` muestra el uso principal de la aplicación.
+
+## Documentación de desarrollo con IA
+
+Para conocer el paso a paso de cómo se construyó y evolucionó este proyecto con asistencia de IA (desde la estructura base y conversión de formatos hasta el rediseño Pixel Art y el bloqueo de colores), consulta la documentación completa:
+
+* [Documentación del Generador de Paletas (Colorfly Studio)](./documentacion/documentación-del-generador-de-paletas.md)
 
 ## Autor
 
