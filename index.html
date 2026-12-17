@@ -6,29 +6,43 @@
   <title>Generador de Paletas de Colores</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-
-
-
 <body>
 
-  <main class="app-container">
-    <header class="controls-header">
-      <h1>Generador de Paletas</h1>
+  <header class="controls-header">
+      <h1>Generador de Paletas - Colorfly Studio</h1>
       <div class="controls">
-        <label for="color-count">Cantidad de colores:</label>
-        <select id="color-count">
-          <option value="6" selected>6 colores</option>
-          <option value="8">8 colores</option>
-          <option value="9">9 colores</option>
-        </select>
+        <div class="control-group">
+          <label for="color-count">Cantidad:</label>
+          <select id="color-count">
+            <option value="6" selected>6 colores</option>
+            <option value="8">8 colores</option>
+            <option value="9">9 colores</option>
+          </select>
+        </div>
+
+        <!-- Switch para alternar entre HEX y HSL -->
+        <div class="switch-container">
+          <span class="format-label active" id="label-hex">HEX</span>
+          <label class="switch" for="format-switch" title="Cambiar formato de color">
+            <input type="checkbox" id="format-switch">
+            <span class="slider"></span>
+          </label>
+          <span class="format-label" id="label-hsl">HSL</span>
+        </div>
+
         <button id="generate-btn" type="button">Generar Paleta</button>
       </div>
-    </header>
-
+  </header>
+    
+  <main class="app-container">
     <section id="palette-grid" class="palette-grid" aria-live="polite"></section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-hidden="true">Color copiado</div>
+  <div id="toast" class="toast" role="status" aria-hidden="true"></div>
+
+  <footer class="footer">
+    <p>&copy; 2026 Carlos David Rodríguez González - Colorfly Studio. Todos los derechos reservados.</p>
+  </footer>
 
   <script src="script.js"></script>
 </body>

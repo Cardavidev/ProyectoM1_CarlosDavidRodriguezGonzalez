@@ -19,13 +19,18 @@ body {
   background-color: var(--bg-color);
   color: var(--text-main);
   min-height: 100vh;
-  padding: 2rem 1rem;
+  padding: 2rem 1rem 1rem; /* Menos padding abajo para el footer */
+  display: flex;
+  flex-direction: column;
 }
 
 .app-container {
   max-width: 1100px;
+  width: 100%;
   margin: 0 auto;
+  flex: 1; /* Empuja el footer hacia abajo automáticamente */
 }
+
 
 .controls-header {
   background-color: var(--surface-color);
@@ -48,8 +53,14 @@ body {
 .controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 select, button {
@@ -78,7 +89,67 @@ button:hover {
   background-color: var(--primary-btn-hover);
 }
 
-/* Cuadrícula adaptativa según la cantidad de colores */
+/* Estilos del Switch HEX / HSL */
+.switch-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.format-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
+.format-label.active {
+  color: var(--text-main);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #d1d5db;
+  transition: 0.25s;
+  border-radius: 24px;
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: 0.25s;
+  border-radius: 50%;
+}
+
+.switch input:checked + .slider {
+  background-color: var(--primary-btn);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+/* Cuadrícula adaptativa */
 .palette-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -128,23 +199,18 @@ button:hover {
 .color-info {
   padding: 1rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
 }
 
-.hex-value {
-  font-size: 1.15rem;
+.color-value {
+  font-size: 1.05rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.format-detail {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  letter-spacing: 0.3px;
   font-family: monospace;
 }
 
-/* Notificación flotante */
+/* Tooltip / Toast de notificaciones */
 .toast {
   position: fixed;
   bottom: 1.5rem;
@@ -154,10 +220,12 @@ button:hover {
   padding: 0.75rem 1.25rem;
   border-radius: 8px;
   font-size: 0.9rem;
+  font-weight: 500;
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px);
   transition: opacity 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
 }
 
 .toast.show {
@@ -175,4 +243,19 @@ button:hover {
   .palette-grid, .palette-grid.cols-4 {
     grid-template-columns: 1fr;
   }
+}
+
+/* Estilos del Footer */
+.footer {
+  max-width: 1100px;
+  margin: 3rem auto 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.footer p {
+  line-height: 1.5;
 }

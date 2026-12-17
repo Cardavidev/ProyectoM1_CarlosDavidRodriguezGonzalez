@@ -1,21 +1,27 @@
 document.addEventListener("DOMContentLoaded", () => {
   const colorCountSelect = document.getElementById("color-count");
   const generateBtn = document.getElementById("generate-btn");
+  const formatSwitch = document.getElementById("format-switch");
+  const labelHex = document.getElementById("label-hex");
+  const labelHsl = document.getElementById("label-hsl");
   const paletteGrid = document.getElementById("palette-grid");
   const toast = document.getElementById("toast");
 
   let toastTimeout;
+  // Estado en memoria: guarda siempre la paleta actual (máximo 9 colores)
+  let currentPalette = [];
+  let currentFormat = "HEX"; // "HEX" o "HSL"
 
   // 1. Generar valores HSL aleatorios
   function generateRandomHSL() {
     const h = Math.floor(Math.random() * 360);
-    const s = Math.floor(Math.random() * 41) + 50; // Saturación entre 50% y 90%
-    const l = Math.floor(Math.random() * 46) + 30; // Luminosidad entre 30% y 75%
+    const s = Math.floor(Math.random() * 41) + 50; // 50% a 90%
+    const l = Math.floor(Math.random() * 46) + 30; // 30% a 75%
     return { h, s, l };
   }
 
-  // 2. Convertir HSL a RGBA (alfa fijo en 1 para visualización sólida)
-  function hslToRgba(h, s, l, a = 1) {
+  // 2. Convertir HSL a HEX (pasando por RGB internamente)
+  function hslToHex(h, s, l) {
     const sNorm = s / 100;
     const lNorm = l / 100;
 
@@ -43,16 +49,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const g = Math.round((gPrime + m) * 255);
     const b = Math.round((bPrime + m) * 255);
 
-    return { r, g, b, a };
-  }
-
-  // 3. Convertir RGBA a HEX
-  function rgbaToHex(r, g, b) {
     const toHex = (value) => value.toString(16).padStart(2, "0").toUpperCase();
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 
-  // Mostrar notificación al copiar
+  // Crear un objeto de color con sus formatos HEX y HSL
+  function createColorObject() {
+    const hsl = generateRandomHSL();
+    const hex = hslToHex(hsl.h, hsl.s, hsl.l);
+    return {
+      hex,
+      hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`
+    };
+  }
+
+  // Mostrar notificación flotante (tooltip/toast)
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add("show");
@@ -62,60 +73,96 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2000);
   }
 
-  // Copiar código HEX al portapapeles
-  function copyToClipboard(hexCode) {
-    navigator.clipboard.writeText(hexCode).then(() => {
-      showToast(`Copiado: ${hexCode}`);
+  // Copiar código de color según el formato activo
+  function copyToClipboard(code) {
+    navigator.clipboard.writeText(code).then(() => {
+      showToast(`Copiado: ${code}`);
     }).catch(() => {
       showToast("No se pudo copiar el código");
     });
   }
 
-  // Renderizar la paleta completa en el DOM
+  // Generar una paleta completamente nueva
+  function generateNewPalette() {
+    const count = parseInt(colorCountSelect.value, 10);
+    currentPalette = [];
+    for (let i = 0; i < count; i++) {
+      currentPalette.push(createColorObject());
+    }
+    renderPalette();
+    showToast("Paleta generada exitosamente");
+  }
+
+  // Renderizar la paleta usando currentPalette sin borrar colores existentes
   function renderPalette() {
     const count = parseInt(colorCountSelect.value, 10);
     paletteGrid.innerHTML = "";
 
-    // Ajustar distribución de columnas para 8 colores (4x2) frente a 6 o 9 colores (3x2 / 3x3)
+    // Ajustar distribución de columnas (4x2 para 8 colores; 3x2 / 3x3 para 6 y 9)
     if (count === 8) {
       paletteGrid.classList.add("cols-4");
     } else {
       paletteGrid.classList.remove("cols-4");
     }
 
-    for (let i = 0; i < count; i++) {
-      const hsl = generateRandomHSL();
-      const rgba = hslToRgba(hsl.h, hsl.s, hsl.l, 1);
-      const hex = rgbaToHex(rgba.r, rgba.g, rgba.b);
+    // Mostrar únicamente los 'count' primeros colores del estado
+    const visibleColors = currentPalette.slice(0, count);
 
-      const hslString = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
-      const rgbaString = `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${rgba.a})`;
+    visibleColors.forEach((colorObj) => {
+      const displayText = currentFormat === "HEX" ? colorObj.hex : colorObj.hsl;
 
       const card = document.createElement("article");
       card.className = "color-card";
-      card.title = "Haz clic para copiar el código HEX";
+      card.title = `Haz clic para copiar el código ${currentFormat}`;
 
-      // La visualización de fondo utiliza directamente el formato HEX
+      // El fondo visual siempre se pinta usando HEX
       card.innerHTML = `
-        <div class="color-preview" style="background-color: ${hex};">
-          <span class="copy-badge">Copiar HEX</span>
+        <div class="color-preview" style="background-color: ${colorObj.hex};">
+          <span class="copy-badge">Copiar ${currentFormat}</span>
         </div>
         <div class="color-info">
-          <span class="hex-value">${hex}</span>
-          <span class="format-detail">${hslString}</span>
-          <span class="format-detail">${rgbaString}</span>
+          <span class="color-value">${displayText}</span>
         </div>
       `;
 
-      card.addEventListener("click", () => copyToClipboard(hex));
+      card.addEventListener("click", () => copyToClipboard(displayText));
       paletteGrid.appendChild(card);
-    }
+    });
   }
 
-  // Eventos
-  generateBtn.addEventListener("click", renderPalette);
-  colorCountSelect.addEventListener("change", renderPalette);
+  // Evento: botón "Generar Paleta"
+  generateBtn.addEventListener("click", generateNewPalette);
 
-  // Generar una paleta inicial al cargar la página
+  // Evento: cambiar cantidad de colores SIN regenerar los existentes
+  colorCountSelect.addEventListener("change", () => {
+    const newCount = parseInt(colorCountSelect.value, 10);
+    // Si se necesitan más colores de los que ya hay guardados, solo agregamos la diferencia
+    while (currentPalette.length < newCount) {
+      currentPalette.push(createColorObject());
+    }
+    renderPalette();
+  });
+
+  // Evento: alternar formato entre HEX y HSL con el switch
+  formatSwitch.addEventListener("change", () => {
+    if (formatSwitch.checked) {
+      currentFormat = "HSL";
+      labelHsl.classList.add("active");
+      labelHex.classList.remove("active");
+      showToast("Formato HSL");
+    } else {
+      currentFormat = "HEX";
+      labelHex.classList.add("active");
+      labelHsl.classList.remove("active");
+      showToast("Formato HEX");
+    }
+    renderPalette();
+  });
+
+  // Inicialización: carga la primera paleta sin mostrar el toast de generación manual
+  const initialCount = parseInt(colorCountSelect.value, 10);
+  for (let i = 0; i < initialCount; i++) {
+    currentPalette.push(createColorObject());
+  }
   renderPalette();
 });
