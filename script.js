@@ -93,40 +93,62 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast("Paleta generada exitosamente");
   }
 
-  // Renderizar la paleta usando currentPalette sin borrar colores existentes
+  // Determinar si la tarjeta flotante debe abrirse hacia abajo en las motas superiores (escritorio)
+  function shouldOpenBelow(count, index) {
+    if (count === 6) return index <= 2;
+    if (count === 8) return index <= 3;
+    if (count === 9) return index <= 3;
+    return false;
+  }
+
+  // Renderizar la paleta en forma de motas de pintura
   function renderPalette() {
     const count = parseInt(colorCountSelect.value, 10);
     paletteGrid.innerHTML = "";
 
-    // Ajustar distribución de columnas (4x2 para 8 colores; 3x2 / 3x3 para 6 y 9)
-    if (count === 8) {
-      paletteGrid.classList.add("cols-4");
+    // En móvil, usar 3 columnas para 9 colores y 2 para 6 u 8
+    if (count === 9) {
+      paletteGrid.classList.add("cols-3");
     } else {
-      paletteGrid.classList.remove("cols-4");
+      paletteGrid.classList.remove("cols-3");
     }
 
-    // Mostrar únicamente los 'count' primeros colores del estado
     const visibleColors = currentPalette.slice(0, count);
 
-    visibleColors.forEach((colorObj) => {
+    visibleColors.forEach((colorObj, index) => {
       const displayText = currentFormat === "HEX" ? colorObj.hex : colorObj.hsl;
 
-      const card = document.createElement("article");
-      card.className = "color-card";
-      card.title = `Haz clic para copiar el código ${currentFormat}`;
+      const dab = document.createElement("div");
+      dab.className = `paint-dab dab-${count}-${index}`;
+      if (shouldOpenBelow(count, index)) {
+        dab.classList.add("card-below");
+      }
+      dab.tabIndex = 0;
+      dab.setAttribute("role", "button");
+      dab.setAttribute("aria-label", `Color ${displayText}. Haz clic para copiar`);
+      dab.title = `Haz clic para copiar el código ${currentFormat}`;
 
-      // El fondo visual siempre se pinta usando HEX
-      card.innerHTML = `
-        <div class="color-preview" style="background-color: ${colorObj.hex};">
-          <span class="copy-badge">Copiar ${currentFormat}</span>
-        </div>
-        <div class="color-info">
-          <span class="color-value">${displayText}</span>
-        </div>
+      dab.innerHTML = `
+        <div class="dab-swatch" style="--dab-color: ${colorObj.hex};"></div>
+        <article class="color-card">
+          <div class="color-preview" style="background-color: ${colorObj.hex};">
+            <span class="copy-badge">Copiar ${currentFormat}</span>
+          </div>
+          <div class="color-info">
+            <span class="color-value">${displayText}</span>
+          </div>
+        </article>
       `;
 
-      card.addEventListener("click", () => copyToClipboard(displayText));
-      paletteGrid.appendChild(card);
+      dab.addEventListener("click", () => copyToClipboard(displayText));
+      dab.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          copyToClipboard(displayText);
+        }
+      });
+
+      paletteGrid.appendChild(dab);
     });
   }
 
@@ -136,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Evento: cambiar cantidad de colores SIN regenerar los existentes
   colorCountSelect.addEventListener("change", () => {
     const newCount = parseInt(colorCountSelect.value, 10);
-    // Si se necesitan más colores de los que ya hay guardados, solo agregamos la diferencia
     while (currentPalette.length < newCount) {
       currentPalette.push(createColorObject());
     }

@@ -3,39 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generador de Paletas de Colores</title>
+  <title>Generador de Paletas de Colores - Colorfly Studio</title>
+  <!-- Tipografías Pixel Art legibles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <header class="controls-header">
-      <h1>Generador de Paletas - Colorfly Studio</h1>
-      <div class="controls">
-        <div class="control-group">
-          <label for="color-count">Cantidad:</label>
-          <select id="color-count">
-            <option value="6" selected>6 colores</option>
-            <option value="8">8 colores</option>
-            <option value="9">9 colores</option>
-          </select>
-        </div>
-
-        <!-- Switch para alternar entre HEX y HSL -->
-        <div class="switch-container">
-          <span class="format-label active" id="label-hex">HEX</span>
-          <label class="switch" for="format-switch" title="Cambiar formato de color">
-            <input type="checkbox" id="format-switch">
-            <span class="slider"></span>
-          </label>
-          <span class="format-label" id="label-hsl">HSL</span>
-        </div>
-
-        <button id="generate-btn" type="button">Generar Paleta</button>
+    <h1>Generador de Paletas - Colorfly Studio</h1>
+    <div class="controls">
+      <div class="control-group">
+        <label for="color-count">Cantidad:</label>
+        <select id="color-count">
+          <option value="6" selected>6 colores</option>
+          <option value="8">8 colores</option>
+          <option value="9">9 colores</option>
+        </select>
       </div>
+
+      <!-- Switch para alternar entre HEX y HSL -->
+      <div class="switch-container">
+        <span class="format-label active" id="label-hex">HEX</span>
+        <label class="switch" for="format-switch" title="Cambiar formato de color">
+          <input type="checkbox" id="format-switch">
+          <span class="slider"></span>
+        </label>
+        <span class="format-label" id="label-hsl">HSL</span>
+      </div>
+
+      <button id="generate-btn" type="button">Generar Paleta</button>
+    </div>
   </header>
     
   <main class="app-container">
-    <section id="palette-grid" class="palette-grid" aria-live="polite"></section>
+    <!-- Escenario de la paleta de pintor -->
+    <div class="palette-stage">
+      <div class="painter-palette" id="painter-palette">
+        <!-- Muesca superior decorativa (visible en paleta recta de móvil) -->
+        <div class="palette-notch" aria-hidden="true"></div>
+        <!-- Agujero del pulgar -->
+        <div class="thumb-hole" aria-hidden="true"></div>
+        <!-- Motas de pintura generadas por JS -->
+        <section id="palette-grid" class="palette-grid" aria-live="polite"></section>
+      </div>
+    </div>
+    <p class="hint-text">Pasa el cursor sobre una mota para ver su tarjeta · Haz clic para copiar</p>
   </main>
 
   <div id="toast" class="toast" role="status" aria-hidden="true"></div>

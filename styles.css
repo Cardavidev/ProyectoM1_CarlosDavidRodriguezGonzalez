@@ -1,53 +1,66 @@
 :root {
-  --bg-color: #f4f5f7;
-  --surface-color: #ffffff;
-  --text-main: #1f2937;
-  --text-muted: #6b7280;
-  --primary-btn: #111827;
-  --primary-btn-hover: #374151;
-  --border-radius: 12px;
+  --bg-color: #e8e0cc;
+  --bg-grid: rgba(59, 42, 26, 0.06);
+  --surface-color: #fff8e7;
+  --text-main: #2b1d12;
+  --text-muted: #6e5239;
+  --primary-btn: #2b1d12;
+  --primary-btn-hover: #4a3320;
+  --border-pixel: #2b1d12;
+
+  /* Tonos madera pixel art para la paleta */
+  --wood-light: #d79a59;
+  --wood-mid: #b87638;
+  --wood-dark: #8a5120;
+  --wood-edge: #5c3312;
+
+  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-body: "VT323", "Courier New", monospace;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
   background-color: var(--bg-color);
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 2px, transparent 2px),
+    linear-gradient(to bottom, var(--bg-grid) 2px, transparent 2px);
+  background-size: 24px 24px;
   color: var(--text-main);
   min-height: 100vh;
-  padding: 2rem 1rem 1rem; /* Menos padding abajo para el footer */
+  padding: 1.5rem 1rem 1rem;
   display: flex;
   flex-direction: column;
 }
 
-.app-container {
+/* Header y controles estilo pixel */
+.controls-header {
   max-width: 1100px;
   width: 100%;
-  margin: 0 auto;
-  flex: 1; /* Empuja el footer hacia abajo automáticamente */
-}
-
-
-.controls-header {
+  margin: 0 auto 2rem;
   background-color: var(--surface-color);
-  padding: 1.5rem;
-  border-radius: var(--border-radius);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  padding: 1.25rem 1.5rem;
+  border: 4px solid var(--border-pixel);
+  box-shadow: 6px 6px 0px var(--border-pixel);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 2rem;
 }
 
 .controls-header h1 {
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
   font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
 }
 
 .controls {
@@ -63,33 +76,46 @@ body {
   gap: 0.5rem;
 }
 
-select, button {
-  padding: 0.6rem 1rem;
-  font-size: 0.95rem;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
+.control-group label {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+select,
+button {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  padding: 0.65rem 0.9rem;
+  border: 3px solid var(--border-pixel);
+  border-radius: 0;
   outline: none;
+  box-shadow: 3px 3px 0px var(--border-pixel);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
 }
 
 select {
-  background-color: var(--surface-color);
+  background-color: #ffffff;
+  color: var(--text-main);
   cursor: pointer;
 }
 
 button {
   background-color: var(--primary-btn);
-  color: #ffffff;
-  border: none;
-  font-weight: 600;
+  color: #fff8e7;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
 button:hover {
   background-color: var(--primary-btn-hover);
 }
 
-/* Estilos del Switch HEX / HSL */
+button:active,
+select:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--border-pixel);
+}
+
+/* Switch HEX / HSL estilo pixel */
 .switch-container {
   display: flex;
   align-items: center;
@@ -97,21 +123,22 @@ button:hover {
 }
 
 .format-label {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
   color: var(--text-muted);
-  transition: color 0.2s ease;
 }
 
 .format-label.active {
   color: var(--text-main);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .switch {
   position: relative;
   display: inline-block;
-  width: 46px;
-  height: 24px;
+  width: 50px;
+  height: 26px;
 }
 
 .switch input {
@@ -124,108 +151,256 @@ button:hover {
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background-color: #d1d5db;
-  transition: 0.25s;
-  border-radius: 24px;
+  background-color: #d7c7ad;
+  border: 3px solid var(--border-pixel);
+  transition: 0.15s steps(3);
 }
 
 .slider::before {
   position: absolute;
   content: "";
-  height: 18px;
-  width: 18px;
+  height: 14px;
+  width: 14px;
   left: 3px;
   bottom: 3px;
-  background-color: #ffffff;
-  transition: 0.25s;
-  border-radius: 50%;
+  background-color: var(--border-pixel);
+  transition: 0.15s steps(3);
 }
 
 .switch input:checked + .slider {
-  background-color: var(--primary-btn);
+  background-color: var(--wood-light);
 }
 
 .switch input:checked + .slider::before {
-  transform: translateX(22px);
+  transform: translateX(24px);
 }
 
-/* Cuadrícula adaptativa */
+/* Contenedor principal */
+.app-container {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hint-text {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+}
+
+/* =====================================================
+   ESCRITORIO: PALETA CLÁSICA (REDONDA / OVALADA)
+   ===================================================== */
+.palette-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem 0;
+}
+
+.painter-palette {
+  position: relative;
+  width: 680px;
+  max-width: 100%;
+  height: 490px;
+  background-color: var(--wood-mid);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 8px,
+      transparent 8px,
+      transparent 24px
+    ),
+    radial-gradient(circle at 30% 25%, var(--wood-light) 0%, var(--wood-mid) 58%, var(--wood-dark) 100%);
+  /* Silueta orgánica clásica similar a la paleta izquierda */
+  border-radius: 52% 48% 46% 54% / 58% 42% 58% 42%;
+  border: 6px solid var(--border-pixel);
+  box-shadow:
+    inset 0 -14px 0 var(--wood-edge),
+    inset 0 8px 0 rgba(255, 232, 196, 0.35),
+    10px 10px 0 rgba(43, 29, 18, 0.25);
+}
+
+/* Muesca solo visible en móvil */
+.palette-notch {
+  display: none;
+}
+
+/* Agujero para el pulgar */
+.thumb-hole {
+  position: absolute;
+  width: 82px;
+  height: 100px;
+  bottom: 84px;
+  left: 118px;
+  background-color: var(--bg-color);
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 2px, transparent 2px),
+    linear-gradient(to bottom, var(--bg-grid) 2px, transparent 2px);
+  background-size: 24px 24px;
+  border: 5px solid var(--border-pixel);
+  border-radius: 48% 52% 50% 50% / 55% 45% 55% 45%;
+  box-shadow: inset 6px 6px 0 var(--wood-edge);
+  z-index: 2;
+}
+
 .palette-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
-.palette-grid.cols-4 {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.color-card {
-  background-color: var(--surface-color);
-  border-radius: var(--border-radius);
-  overflow: hidden;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s ease;
+/* Cada mota de pintura en escritorio se posiciona alrededor de la paleta */
+.paint-dab {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  transform: translate(-50%, -50%);
   cursor: pointer;
+  z-index: 3;
 }
 
-.color-card:hover {
-  transform: translateY(-4px);
+.paint-dab:hover,
+.paint-dab:focus-within {
+  z-index: 40;
+}
+
+/* Forma de la mota de pintura estilo pixel */
+.dab-swatch {
+  width: 100%;
+  height: 100%;
+  background-color: var(--dab-color);
+  border: 4px solid var(--border-pixel);
+  /* Borde ligeramente irregular pixelado */
+  border-radius: 42% 58% 48% 52% / 50% 45% 55% 50%;
+  box-shadow:
+    inset -6px -6px 0 rgba(0, 0, 0, 0.2),
+    inset 6px 6px 0 rgba(255, 255, 255, 0.3),
+    4px 4px 0 var(--border-pixel);
+  transition: transform 0.12s steps(2);
+}
+
+.paint-dab:hover .dab-swatch {
+  transform: scale(1.12);
+}
+
+/* Tarjeta actual de visualización de color (aparece al hacer hover) */
+.color-card {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  width: 196px;
+  background-color: var(--surface-color);
+  border: 4px solid var(--border-pixel);
+  box-shadow: 6px 6px 0 var(--border-pixel);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 50;
+}
+
+/* Si la mota está en la parte superior, mostrar la tarjeta hacia abajo para no salirse */
+.paint-dab.card-below .color-card {
+  bottom: auto;
+  top: calc(100% + 14px);
+  transform: translateX(-50%) translateY(-8px);
+}
+
+.paint-dab:hover .color-card,
+.paint-dab:focus-visible .color-card {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
 }
 
 .color-preview {
-  height: 150px;
+  height: 92px;
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 0.75rem;
+  padding: 0.45rem;
+  border-bottom: 4px solid var(--border-pixel);
 }
 
 .copy-badge {
-  background-color: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 0.75rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: 6px;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.color-card:hover .copy-badge {
-  opacity: 1;
+  font-family: var(--font-display);
+  background-color: rgba(43, 29, 18, 0.85);
+  color: #fff8e7;
+  font-size: 0.62rem;
+  padding: 0.25rem 0.45rem;
+  border: 2px solid #fff8e7;
 }
 
 .color-info {
-  padding: 1rem;
+  padding: 0.65rem 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .color-value {
-  font-size: 1.05rem;
+  font-family: var(--font-body);
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0.3px;
-  font-family: monospace;
+  letter-spacing: 0.4px;
+  color: var(--text-main);
+  text-align: center;
 }
 
-/* Tooltip / Toast de notificaciones */
+/* Posiciones en arco para 6, 8 y 9 colores en escritorio */
+.dab-6-0 { left: 26%; top: 18%; }
+.dab-6-1 { left: 50%; top: 13%; }
+.dab-6-2 { left: 73%; top: 22%; }
+.dab-6-3 { left: 82%; top: 48%; }
+.dab-6-4 { left: 70%; top: 75%; }
+.dab-6-5 { left: 46%; top: 83%; }
+
+.dab-8-0 { left: 21%; top: 24%; }
+.dab-8-1 { left: 40%; top: 13%; }
+.dab-8-2 { left: 61%; top: 14%; }
+.dab-8-3 { left: 78%; top: 29%; }
+.dab-8-4 { left: 84%; top: 53%; }
+.dab-8-5 { left: 74%; top: 76%; }
+.dab-8-6 { left: 53%; top: 85%; }
+.dab-8-7 { left: 32%; top: 80%; }
+
+.dab-9-0 { left: 19%; top: 28%; }
+.dab-9-1 { left: 34%; top: 14%; }
+.dab-9-2 { left: 54%; top: 12%; }
+.dab-9-3 { left: 72%; top: 21%; }
+.dab-9-4 { left: 83%; top: 41%; }
+.dab-9-5 { left: 81%; top: 64%; }
+.dab-9-6 { left: 67%; top: 81%; }
+.dab-9-7 { left: 47%; top: 85%; }
+.dab-9-8 { left: 38%; top: 52%; }
+
+/* Toast de notificaciones estilo pixel */
 .toast {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
+  font-family: var(--font-display);
   background-color: var(--primary-btn);
-  color: #fff;
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  color: #fff8e7;
+  padding: 0.8rem 1.1rem;
+  border: 3px solid #fff8e7;
+  font-size: 0.75rem;
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 5px 5px 0 rgba(43, 29, 18, 0.4);
+  z-index: 100;
 }
 
 .toast.show {
@@ -233,29 +408,97 @@ button:hover {
   transform: translateY(0);
 }
 
-@media (max-width: 768px) {
-  .palette-grid, .palette-grid.cols-4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  .palette-grid, .palette-grid.cols-4 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Estilos del Footer */
+/* Footer */
 .footer {
   max-width: 1100px;
-  margin: 3rem auto 0;
-  padding: 1.5rem 1rem;
+  width: 100%;
+  margin: 2.5rem auto 0;
+  padding: 1.25rem 1rem;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.9rem;
-  border-top: 1px solid #e5e7eb;
+  font-size: 1.15rem;
+  border-top: 3px dashed var(--border-pixel);
 }
 
-.footer p {
-  line-height: 1.5;
+/* =====================================================
+   MÓVIL / TABLET: PALETA RECTA (CUADRADA / RECTANGULAR)
+   ===================================================== */
+@media (max-width: 768px) {
+  .controls-header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .controls {
+    justify-content: center;
+  }
+
+  .painter-palette {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    min-height: 460px;
+    border-radius: 12px 12px 4px 4px;
+    padding: 4.5rem 1.5rem 2.25rem;
+    overflow: visible;
+  }
+
+  /* Muesca superior en forma de arco (como la paleta derecha) */
+  .palette-notch {
+    display: block;
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 36px;
+    background-color: var(--bg-color);
+    border: 6px solid var(--border-pixel);
+    border-top: none;
+    border-radius: 0 0 55px 55px;
+    z-index: 2;
+  }
+
+  /* Agujero para el pulgar en la parte superior izquierda/central */
+  .thumb-hole {
+    width: 56px;
+    height: 68px;
+    top: 46px;
+    left: 26%;
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+    align-items: center;
+    gap: 1.75rem 1rem;
+    margin-top: 5.25rem;
+  }
+
+  .palette-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Anular posicionamiento absoluto de escritorio */
+  .paint-dab {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none;
+    width: 72px;
+    height: 72px;
+  }
+
+  .color-card {
+    width: 170px;
+  }
+}
+
+@media (max-width: 420px) {
+  .palette-grid.cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
