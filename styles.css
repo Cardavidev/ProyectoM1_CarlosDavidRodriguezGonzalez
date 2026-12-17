@@ -14,6 +14,11 @@
   --wood-dark: #8a5120;
   --wood-edge: #5c3312;
 
+  /* Tonos metálicos para motas bloqueadas */
+  --metal-light: #f1f5f9;
+  --metal-mid: #94a3b8;
+  --metal-dark: #475569;
+
   --font-display: "Silkscreen", "Courier New", monospace;
   --font-body: "VT323", "Courier New", monospace;
 }
@@ -220,7 +225,6 @@ select:active {
       transparent 24px
     ),
     radial-gradient(circle at 30% 25%, var(--wood-light) 0%, var(--wood-mid) 58%, var(--wood-dark) 100%);
-  /* Silueta orgánica clásica similar a la paleta izquierda */
   border-radius: 52% 48% 46% 54% / 58% 42% 58% 42%;
   border: 6px solid var(--border-pixel);
   box-shadow:
@@ -229,12 +233,10 @@ select:active {
     10px 10px 0 rgba(43, 29, 18, 0.25);
 }
 
-/* Muesca solo visible en móvil */
 .palette-notch {
   display: none;
 }
 
-/* Agujero para el pulgar */
 .thumb-hole {
   position: absolute;
   width: 82px;
@@ -258,7 +260,6 @@ select:active {
   height: 100%;
 }
 
-/* Cada mota de pintura en escritorio se posiciona alrededor de la paleta */
 .paint-dab {
   position: absolute;
   width: 78px;
@@ -275,21 +276,33 @@ select:active {
 
 /* Forma de la mota de pintura estilo pixel */
 .dab-swatch {
+  position: relative;
   width: 100%;
   height: 100%;
   background-color: var(--dab-color);
   border: 4px solid var(--border-pixel);
-  /* Borde ligeramente irregular pixelado */
   border-radius: 42% 58% 48% 52% / 50% 45% 55% 50%;
   box-shadow:
     inset -6px -6px 0 rgba(0, 0, 0, 0.2),
     inset 6px 6px 0 rgba(255, 255, 255, 0.3),
     4px 4px 0 var(--border-pixel);
-  transition: transform 0.12s steps(2);
+  transition: transform 0.12s steps(2), box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .paint-dab:hover .dab-swatch {
   transform: scale(1.12);
+}
+
+/* Contorno metálico cuando el color está bloqueado */
+.paint-dab.locked .dab-swatch {
+  border-color: var(--metal-light);
+  box-shadow:
+    0 0 0 4px var(--metal-dark),
+    0 0 0 7px var(--metal-mid),
+    0 0 12px rgba(241, 245, 249, 0.8),
+    inset -6px -6px 0 rgba(0, 0, 0, 0.25),
+    inset 6px 6px 0 rgba(255, 255, 255, 0.45),
+    6px 6px 0 var(--border-pixel);
 }
 
 /* Tarjeta actual de visualización de color (aparece al hacer hover) */
@@ -298,7 +311,7 @@ select:active {
   bottom: calc(100% + 14px);
   left: 50%;
   transform: translateX(-50%) translateY(8px);
-  width: 196px;
+  width: 210px;
   background-color: var(--surface-color);
   border: 4px solid var(--border-pixel);
   box-shadow: 6px 6px 0 var(--border-pixel);
@@ -308,7 +321,6 @@ select:active {
   z-index: 50;
 }
 
-/* Si la mota está en la parte superior, mostrar la tarjeta hacia abajo para no salirse */
 .paint-dab.card-below .color-card {
   bottom: auto;
   top: calc(100% + 14px);
@@ -316,14 +328,15 @@ select:active {
 }
 
 .paint-dab:hover .color-card,
-.paint-dab:focus-visible .color-card {
+.paint-dab:focus-visible .color-card,
+.paint-dab:focus-within .color-card {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
 }
 
 .color-preview {
-  height: 92px;
+  height: 88px;
   width: 100%;
   display: flex;
   align-items: flex-end;
@@ -342,10 +355,12 @@ select:active {
 }
 
 .color-info {
-  padding: 0.65rem 0.5rem;
+  padding: 0.65rem 0.6rem;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.55rem;
 }
 
 .color-value {
@@ -355,6 +370,84 @@ select:active {
   letter-spacing: 0.4px;
   color: var(--text-main);
   text-align: center;
+}
+
+/* Fila de bloqueo: switch + candado */
+.lock-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-top: 0.45rem;
+  border-top: 2px dashed var(--text-muted);
+}
+
+.lock-switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 22px;
+}
+
+.lock-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.lock-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #d7c7ad;
+  border: 3px solid var(--border-pixel);
+  transition: 0.15s steps(3);
+}
+
+.lock-slider::before {
+  position: absolute;
+  content: "";
+  height: 10px;
+  width: 10px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--border-pixel);
+  transition: 0.15s steps(3);
+}
+
+.lock-switch input:checked + .lock-slider {
+  background-color: var(--metal-mid);
+}
+
+.lock-switch input:checked + .lock-slider::before {
+  transform: translateX(20px);
+  background-color: var(--metal-light);
+}
+
+/* Icono de candado SVG pixel art */
+.lock-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.lock-icon .lock-shackle-closed {
+  display: none;
+}
+
+.lock-icon .lock-shackle-open {
+  display: block;
+}
+
+.paint-dab.locked .lock-icon .lock-shackle-closed {
+  display: block;
+}
+
+.paint-dab.locked .lock-icon .lock-shackle-open {
+  display: none;
 }
 
 /* Posiciones en arco para 6, 8 y 9 colores en escritorio */
@@ -394,7 +487,9 @@ select:active {
   color: #fff8e7;
   padding: 0.8rem 1.1rem;
   border: 3px solid #fff8e7;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  max-width: 90vw;
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px);
@@ -443,7 +538,6 @@ select:active {
     overflow: visible;
   }
 
-  /* Muesca superior en forma de arco (como la paleta derecha) */
   .palette-notch {
     display: block;
     position: absolute;
@@ -459,7 +553,6 @@ select:active {
     z-index: 2;
   }
 
-  /* Agujero para el pulgar en la parte superior izquierda/central */
   .thumb-hole {
     width: 56px;
     height: 68px;
@@ -482,7 +575,6 @@ select:active {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  /* Anular posicionamiento absoluto de escritorio */
   .paint-dab {
     position: relative;
     left: auto !important;
@@ -493,7 +585,7 @@ select:active {
   }
 
   .color-card {
-    width: 170px;
+    width: 182px;
   }
 }
 

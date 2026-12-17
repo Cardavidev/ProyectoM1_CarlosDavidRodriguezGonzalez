@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let toastTimeout;
   // Estado en memoria: guarda siempre la paleta actual (máximo 9 colores)
+  // Cada objeto tiene: { hex, hsl, locked }
   let currentPalette = [];
   let currentFormat = "HEX"; // "HEX" o "HSL"
 
@@ -53,13 +54,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 
-  // Crear un objeto de color con sus formatos HEX y HSL
+  // Crear un objeto de color con sus formatos HEX, HSL y estado de bloqueo
   function createColorObject() {
     const hsl = generateRandomHSL();
     const hex = hslToHex(hsl.h, hsl.s, hsl.l);
     return {
       hex,
-      hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`
+      hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
+      locked: false
     };
   }
 
@@ -70,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
       toast.classList.remove("show");
-    }, 2000);
+    }, 2200);
   }
 
   // Copiar código de color según el formato activo
@@ -82,13 +84,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Generar una paleta completamente nueva
+  // Generar una nueva paleta respetando los colores bloqueados
   function generateNewPalette() {
     const count = parseInt(colorCountSelect.value, 10);
-    currentPalette = [];
+    const nextPalette = [];
+
     for (let i = 0; i < count; i++) {
-      currentPalette.push(createColorObject());
+      if (currentPalette[i] && currentPalette[i].locked) {
+        nextPalette.push(currentPalette[i]);
+      } else {
+        nextPalette.push(createColorObject());
+      }
     }
+
+    currentPalette = nextPalette;
     renderPalette();
     showToast("Paleta generada exitosamente");
   }
@@ -99,6 +108,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (count === 8) return index <= 3;
     if (count === 9) return index <= 3;
     return false;
+  }
+
+  // Icono SVG pixel art de candado (arco cerrado y arco abierto)
+  function getLockIconSVG() {
+    return `
+      <svg class="lock-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <!-- Arco cerrado -->
+        <path class="lock-shackle-closed" fill="#475569" d="M5 2h6v1h1v4h-2V4H6v3H4V3h1V2z"/>
+        <!-- Arco abierto -->
+        <path class="lock-shackle-open" fill="#6e5239" d="M5 1h6v1h1v3h-2V3H6v4H4V2h1V1z"/>
+        <!-- Cuerpo del candado -->
+        <rect x="3" y="7" width="10" height="7" fill="#94a3b8" stroke="#2b1d12" stroke-width="1"/>
+        <!-- Cerradura -->
+        <rect x="7" y="9" width="2" height="3" fill="#2b1d12"/>
+      </svg>
+    `;
   }
 
   // Renderizar la paleta en forma de motas de pintura
@@ -123,9 +148,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (shouldOpenBelow(count, index)) {
         dab.classList.add("card-below");
       }
+      if (colorObj.locked) {
+        dab.classList.add("locked");
+      }
       dab.tabIndex = 0;
       dab.setAttribute("role", "button");
-      dab.setAttribute("aria-label", `Color ${displayText}. Haz clic para copiar`);
+      dab.setAttribute(
+        "aria-label",
+        `Color ${displayText}${colorObj.locked ? " (bloqueado)" : ""}. Haz clic para copiar`
+      );
       dab.title = `Haz clic para copiar el código ${currentFormat}`;
 
       dab.innerHTML = `
@@ -136,12 +167,35 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <div class="color-info">
             <span class="color-value">${displayText}</span>
+            <div class="lock-row" title="Bloquear o desbloquear color">
+              <label class="lock-switch">
+                <input type="checkbox" class="lock-checkbox" ${colorObj.locked ? "checked" : ""} aria-label="Bloquear color ${displayText}">
+                <span class="lock-slider"></span>
+              </label>
+              ${getLockIconSVG()}
+            </div>
           </div>
         </article>
       `;
 
+      // Evitar que al interactuar con el switch de bloqueo se copie el color
+      const lockRow = dab.querySelector(".lock-row");
+      const lockCheckbox = dab.querySelector(".lock-checkbox");
+
+      lockRow.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+
+      lockCheckbox.addEventListener("change", (e) => {
+        colorObj.locked = e.target.checked;
+        dab.classList.toggle("locked", colorObj.locked);
+        const estado = colorObj.locked ? "bloqueado" : "desbloqueado";
+        showToast(`Color ${displayText} ${estado}`);
+      });
+
       dab.addEventListener("click", () => copyToClipboard(displayText));
       dab.addEventListener("keydown", (e) => {
+        if (e.target === lockCheckbox) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           copyToClipboard(displayText);
